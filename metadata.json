@@ -1,0 +1,6 @@
+{
+  "name": "无线网卡规格管理系统",
+  "description": "提供各种型号无线网卡参数的专业对比、左侧高亮视觉色彩导航以及服务器端根目录自定义产品图片上传管理功能。",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
