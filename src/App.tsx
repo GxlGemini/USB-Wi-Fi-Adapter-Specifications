@@ -3,7 +3,8 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
+import { productImages } from './productImages';
 import { 
   Wifi, 
   Zap, 
@@ -54,38 +55,7 @@ function StatusBadge({ val }: { val: string }) {
 
 export default function App() {
   const [hoverCol, setHoverCol] = useState<number | null>(null);
-  const [uploadedImages, setUploadedImages] = useState<Record<string, string>>({});
-  const [isRefreshing, setIsRefreshing] = useState(false);
   const [zoomedImage, setZoomedImage] = useState<{ id: string; url: string } | null>(null);
-
-  // Fetch product image maps on mount
-  const fetchImages = () => {
-    return fetch("/api/images")
-      .then((res) => {
-        if (!res.ok) throw new Error("Server response not ok");
-        return res.json();
-      })
-      .then((data) => {
-        setUploadedImages(data);
-      })
-      .catch((err) => {
-        console.error("Failed to load product images:", err);
-      });
-  };
-
-  useEffect(() => {
-    fetchImages();
-  }, []);
-
-  const refreshImages = () => {
-    setIsRefreshing(true);
-    fetchImages().finally(() => {
-      // Small timeout to give visual feedback
-      setTimeout(() => {
-        setIsRefreshing(false);
-      }, 400);
-    });
-  };
 
   // Helper to attach hover events to standard cells
   const cellProps = (idx: number) => ({
@@ -102,19 +72,14 @@ export default function App() {
         <div className="p-4 md:px-8 border-b border-gray-150 bg-slate-100/40 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
           <div className="flex-1">
             <h1 className="text-xl font-bold text-gray-800 tracking-tight">无线网卡产品规格参数对照页面</h1>
-            <p className="text-xs text-gray-500 mt-1.5 leading-relaxed max-w-4xl">
-              <span className="font-bold text-amber-600 bg-amber-50 px-1.5 py-0.5 rounded border border-amber-200 mr-1.5">安全本地读取模式已激活</span>
-               <code className="font-mono font-bold text-slate-700 bg-slate-50 px-1 py-0.5 rounded border border-slate-150"> </code> 
-            </p>
           </div>
           <div className="flex items-center gap-2 shrink-0">
             <button 
-              onClick={refreshImages}
-              disabled={isRefreshing}
+              onClick={() => window.location.reload()}
               className="flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 disabled:bg-blue-450 text-white text-xs font-bold rounded-lg shadow-sm transition-all active:scale-95 cursor-pointer disabled:cursor-not-allowed"
             >
-              <RotateCw size={13} className={isRefreshing ? "animate-spin" : ""} />
-              {isRefreshing ? "重扫中..." : "刷新本地对照图"}
+              <RotateCw size={13} />
+              刷新页面
             </button>
             <div className="flex items-center gap-1.5 text-xs text-blue-650 bg-blue-50/80 px-3 py-2 rounded-lg border border-blue-100 font-semibold shadow-xs">
               <span className="w-1.5 h-1.5 rounded-full bg-blue-500 animate-pulse"></span>
@@ -131,7 +96,7 @@ export default function App() {
                   产品 / 产品型号
                 </th>
                 {products.map((p, idx) => {
-                  const imageUrl = uploadedImages[p.id];
+                  const imageUrl = productImages[p.id];
 
                   return (
                     <th 
@@ -143,7 +108,7 @@ export default function App() {
                       {/* Product image read-only card space */}
                       <div 
                         className="group relative mx-auto w-28 h-28 mb-3 border border-gray-200 rounded-xl flex flex-col items-center justify-center bg-white shadow-sm overflow-hidden transition-all hover:border-blue-500 hover:shadow"
-                        title={imageUrl ? "点击右下角 preview 按钮放大图片" : `请直接放置图片于 uploads/${p.id}/ 目录`}
+                        title={imageUrl ? "点击右下角按钮放大图片" : "暂无产品图片"}
                       >
                         {imageUrl ? (
                           <>
@@ -405,7 +370,6 @@ export default function App() {
             
             <div className="text-center mb-4">
               <h2 className="text-lg font-extrabold text-slate-800">{zoomedImage.id} 产品设计图展示</h2>
-              <p className="text-xs text-slate-400 mt-1">本地服务器图片地址: {zoomedImage.url}</p>
             </div>
 
             <div className="flex-1 overflow-auto flex items-center justify-center bg-slate-50 rounded-xl p-4 border border-gray-150 w-full min-h-[300px] md:min-h-[480px]">
